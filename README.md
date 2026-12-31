@@ -1,6 +1,6 @@
-# El Reda
+# ماستر تولز
 
-Arabic storefront and administration interface for El Reda (عدد وأدوات).
+Arabic storefront and administration interface for ماستر تولز (عدد وأدوات).
 
 The storefront is a static site: open `index.html`. The admin panel is at `admin/`.
 
@@ -9,7 +9,7 @@ The storefront is a static site: open `index.html`. The admin panel is at `admin
 | Part | Owner | Notes |
 | --- | --- | --- |
 | This site (GitHub repo + Pages) | mastertools140-lgtm | Your own copy. The old copy under the previous developer is left untouched. |
-| Product catalogue (Google Sheet) | mastertools140@gmail.com | "El Reda Products", tab `products`. |
+| Product catalogue (Google Sheet) | mastertools140@gmail.com | "ماستر تولز Products", tab `products`. |
 | Catalogue backend (Apps Script) | mastertools140@gmail.com | Web app bound to that Sheet. Source kept in `apps-script/Code.gs`. |
 | Customer accounts and saved orders (Firebase) | previous developer's project `el-reda-3623c` | Unchanged by this copy. See "Known dependency" below. |
 

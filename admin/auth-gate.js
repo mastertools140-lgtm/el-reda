@@ -1,4 +1,4 @@
-/* El Reda — admin access gate.
+/* ماستر تولز — admin access gate.
  *
  * The panel stays hidden until the catalogue backend confirms the admin
  * password. Nothing here is a secret: the password is checked server-side in
