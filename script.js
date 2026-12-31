@@ -4,7 +4,7 @@ const DEFAULTS = {
   email: "",
   payment: "بيانات التحويل: تواصل مع الإدارة لتأكيد طريقة الدفع.", accountantPhone: "", transferNumber: "", whatsapp: "",
   defaultShipping: 70, shipping: {}, mapUrl: "https://maps.google.com/?q=30.114496,31.194422",
-  description: "ماستر تولز لمعدات المقاولات والورش والمصانع: أدوات وعدد INGCO وAPT، من العدد الكهربائية واليدوية إلى معدات القطع واللحام.", logo: "assets/master-tools-logo.png", siteUrl: ""
+  description: "ماستر تولز لمعدات المقاولات والورش والمصانع: أدوات وعدد INGCO وAPT، من العدد الكهربائية واليدوية إلى معدات القطع واللحام.", logo: "assets/master-tools-mark.png", siteUrl: ""
 };
 const KEYS = {products:"el_reda_products",categories:"el_reda_categories",offers:"el_reda_offers",orders:"el_reda_orders",settings:"el_reda_settings",customer:"el_reda_customer",cart:"el_reda_cart",favorites:"el_reda_favorites",session:"el_reda_admin_session",notify:"el_reda_notify",ledger:"el_reda_customer_ledger",games:"el_reda_games"};
 const THEME_KEY="el_reda_theme";
@@ -120,7 +120,7 @@ delete settings.passHash;
 // Apply the ماستر تولز identity while preserving custom SEO descriptions.
 settings.storeName=DEFAULTS.storeName;
 settings.subtitle=DEFAULTS.subtitle;
-if(!settings.logo||/tools-zone-logo\.jpg|el-reda-logo\.jpg/i.test(settings.logo))settings.logo=DEFAULTS.logo;
+if(!settings.logo||/tools-zone-logo\.jpg|el-reda-logo\.jpg|master-tools-logo\.png/i.test(settings.logo))settings.logo=DEFAULTS.logo;
 if(!settings.description||/el reda|TOTAL|FIT Tools|الرضي|مستلزمات المنزل|العدد والأدوات|لمعدات APT وINGCO/i.test(settings.description))settings.description=DEFAULTS.description;
 write(KEYS.settings,settings);
 let ledger = read(KEYS.ledger,[]);

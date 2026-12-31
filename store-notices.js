@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   function show(kind,product){
     const title=kind==="offer"?"عرض جديد":"منتج جديد";
     const notice=document.createElement("aside");notice.className="order-popup";notice.setAttribute("role","status");
-    const img=document.createElement("img");img.src=settings.logo||"assets/master-tools-logo.png";img.alt="";
+    const img=document.createElement("img");img.src=settings.logo||"assets/master-tools-mark.png";img.alt="";
     const copy=document.createElement("div"),heading=document.createElement("strong"),detail=document.createElement("span");
     heading.textContent=title;detail.textContent=product?.name||"اكتشف الجديد في المتجر";copy.append(heading,detail);
     const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","إغلاق الإشعار");
