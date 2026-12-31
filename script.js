@@ -4,7 +4,7 @@ const DEFAULTS = {
   email: "",
   payment: "بيانات التحويل: تواصل مع الإدارة لتأكيد طريقة الدفع.", accountantPhone: "", transferNumber: "", whatsapp: "",
   defaultShipping: 70, shipping: {}, mapUrl: "https://maps.google.com/?q=30.114496,31.194422",
-  description: "ماستر تولز لمعدات المقاولات والورش والمصانع: أدوات وعدد INGCO وAPT، من العدد الكهربائية واليدوية إلى معدات القطع واللحام.", logo: "el-reda-logo.jpg", siteUrl: ""
+  description: "ماستر تولز لمعدات المقاولات والورش والمصانع: أدوات وعدد INGCO وAPT، من العدد الكهربائية واليدوية إلى معدات القطع واللحام.", logo: "assets/master-tools-logo.png", siteUrl: ""
 };
 const KEYS = {products:"el_reda_products",categories:"el_reda_categories",offers:"el_reda_offers",orders:"el_reda_orders",settings:"el_reda_settings",customer:"el_reda_customer",cart:"el_reda_cart",favorites:"el_reda_favorites",session:"el_reda_admin_session",notify:"el_reda_notify",ledger:"el_reda_customer_ledger",games:"el_reda_games"};
 const THEME_KEY="el_reda_theme";
