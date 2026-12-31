@@ -120,7 +120,7 @@ delete settings.passHash;
 // Apply the ماستر تولز identity while preserving custom SEO descriptions.
 settings.storeName=DEFAULTS.storeName;
 settings.subtitle=DEFAULTS.subtitle;
-if(!settings.logo||/tools-zone-logo\.jpg/i.test(settings.logo))settings.logo=DEFAULTS.logo;
+if(!settings.logo||/tools-zone-logo\.jpg|el-reda-logo\.jpg/i.test(settings.logo))settings.logo=DEFAULTS.logo;
 if(!settings.description||/el reda|TOTAL|FIT Tools|الرضي|مستلزمات المنزل|العدد والأدوات|لمعدات APT وINGCO/i.test(settings.description))settings.description=DEFAULTS.description;
 write(KEYS.settings,settings);
 let ledger = read(KEYS.ledger,[]);
