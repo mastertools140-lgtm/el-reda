@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#d71920">
+  <meta name="description" content="العب ألعاب El Reda واجمع النقاط واستبدلها بمكافآت.">
+  <title>الألعاب والمكافآت | El Reda</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("el_reda_theme")==="dark"?"dark":"light"}catch(_){document.documentElement.dataset.theme="light"}</script>
+  <link rel="stylesheet" href="../style.css?v=39">
+</head>
+<body class="games-page">
+  <header class="site-header games-header">
+    <a class="brand" href="../index.html" aria-label="El Reda الصفحة الرئيسية"><img src="../el-reda-logo.jpg" alt="شعار El Reda"><span><strong>El Reda</strong><small>ألعاب ومكافآت</small></span></a>
+    <nav class="header-shortcuts" aria-label="روابط سريعة"><a class="location-link" href="../index.html">← العودة للمتجر</a></nav>
+  </header>
+  <nav class="shop-navigation" aria-label="التنقل في المتجر">
+    <div class="shop-mobile-bar">
+      <button type="button" class="shop-menu-toggle" aria-expanded="false" aria-controls="shopNavigationLinks">☰ القائمة</button>
+      <a href="../index.html#cart" data-shop-nav="cart">السلة</a>
+      <a href="../index.html#profile" data-shop-nav="profile">حسابي</a>
+    </div>
+    <div class="shop-navigation-inner" id="shopNavigationLinks">
+      <a href="../index.html#home" data-shop-nav="home">الرئيسية</a>
+      <a href="../index.html#categories" data-shop-nav="categories">الأقسام</a>
+      <a href="../offers/index.html" data-shop-nav="offers">العروض</a>
+      <a href="../games/index.html" data-shop-nav="games">🎮 الألعاب</a>
+      <a href="../index.html#favorites" data-shop-nav="favorites">♡ المفضلة</a>
+      <a href="../index.html#cart" data-shop-nav="cart">السلة</a>
+      <a href="../index.html#orders" data-shop-nav="orders">طلباتي</a>
+      <a href="../index.html#profile" data-shop-nav="profile">حسابي</a>
+    </div>
+  </nav>
+  <aside class="quick-gear" id="quickGear" aria-label="قائمة المتجر">
+    <section class="quick-gear-panel" id="quickGearPanel" aria-label="روابط وأزرار المتجر" hidden>
+      <div class="quick-gear-heading"><strong>روابط المتجر</strong><button type="button" class="quick-gear-close" id="quickGearClose" aria-label="إغلاق القائمة">×</button></div>
+      <nav class="header-shortcuts" aria-label="روابط سريعة"><a class="location-link" href="https://maps.google.com/?q=30.114496,31.194422" target="_blank" rel="noopener noreferrer">📍 موقعنا</a><a class="header-support support-contact" href="../index.html#support" aria-disabled="true">دعم واتساب</a></nav>
+      <div class="header-actions"><a class="button button-quiet" href="../index.html#home">المتجر</a><a class="button button-quiet" href="../index.html#orders">طلباتي</a><a class="button button-quiet" href="../index.html#cart">السلة 🛒</a><a class="button button-quiet" href="../offers/index.html">العروض</a><a class="button button-quiet" href="../games/index.html">🎮 الألعاب</a><a class="button button-quiet" href="../index.html#favorites">المفضلة</a><button class="button button-quiet theme-toggle" id="themeToggle" type="button" aria-label="تفعيل الوضع الداكن" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">داكن</span></button></div>
+    </section>
+    <button class="quick-gear-handle" id="quickGearToggle" type="button" aria-controls="quickGearPanel" aria-expanded="false" aria-label="فتح قائمة المتجر، اسحب لتحريك الترس"><svg class="quick-gear-icon" viewBox="0 0 100 100" aria-hidden="true"><path d="M42 5h16l3 11 9 4 9-6 11 11-6 9 4 9 12 3v16l-12 3-4 9 6 9-11 11-9-6-9 4-3 12H42l-3-12-9-4-9 6-11-11 6-9-4-9-12-3V46l12-3 4-9-6-9 11-11 9 6 9-4z"/><circle cx="50" cy="54" r="14"/></svg></button>
+  </aside>
+  <main class="games-main">
+    <section class="games-hero"><div><span class="eyebrow">El Reda · العب واجمع نقاط</span><h1>ساحة التحدّي</h1><p>اختبر سرعتك وذكاءك، اجمع النقاط، واستبدلها بمكافآت على مشترياتك.</p></div><div class="games-hero-side"><div class="games-balance"><span>رصيدك الحالي</span><strong><b id="gamePoints">0</b> نقطة</strong><small>كل إنجاز يقرّبك من مكافأتك التالية</small></div><section class="game-account" id="gameAccount"><div class="game-account-copy"><strong id="gameAccountTitle">احفظ تقدمك</strong><small id="gameAccountStatus">سجّل دخولك لمتابعة رصيدك على هذا المتصفح.</small></div><div id="gameAccountActions" class="game-account-actions"><button class="button button-google" type="button" data-social-login="google"><b>G</b> متابعة باستخدام Google</button><button class="button button-facebook" type="button" data-social-login="facebook"><b>f</b> متابعة باستخدام Facebook</button><button class="game-guest-link" type="button" id="gameGuestContinue">المتابعة كضيف</button></div></section></div></section>
+    <section class="games-hub games-standalone" id="gamesHub">
+      <div id="gamesClosedMessage" class="games-closed-message" role="status" hidden></div>
+      
+      <div id="gamePlayArea" class="game-play-area" hidden></div><div class="game-category-heading"><span>01</span><div><span class="eyebrow">سرعة · دقة · وقت</span><h2>مجموعة التحدّي</h2><p>العب بسرعة وارفع نتيجتك قبل أن ينتهي الوقت.</p></div></div>
+      <div class="games-grid"><article class="game-card game-card-featured"><span class="game-icon">⚡</span><span class="game-art game-art-speed" aria-hidden="true"><i></i><b>✦</b></span><h3>تحدّي السرعة</h3><p>اضغط على الهدف الذهبي المتحرك خلال 18 ثانية وتجنب الأهداف الخادعة.</p><button class="button button-primary" data-game="runner">ابدأ التحدي <span>←</span></button></article><article class="game-card"><span class="game-icon">🧠</span><span class="game-art game-art-quiz" aria-hidden="true"><i>؟</i><b>✦</b></span><h3>أسئلة الأدوات</h3><p>أجب عن سؤال واحد فقط؛ الإجابة الخاطئة تخصم نقاطًا.</p><button class="button button-outline" data-game="quiz">ابدأ الأسئلة <span>←</span></button></article></div>
+      <div class="game-category-heading"><span>02</span><div><span class="eyebrow">فكّر · طابق · أكمل</span><h2>مجموعة الألغاز</h2><p>ألغاز ذاكرة وتحديات منطقية بمستويات متدرجة.</p></div></div>
+      <div class="games-grid"><article class="game-card"><span class="game-icon">🧩</span><span class="game-art game-art-puzzle" aria-hidden="true"><i>◆</i><b>▦</b></span><h3>لغز الذاكرة</h3><p>طابق 8 أزواج خلال 24 محاولة، وإلا تخسر نقاطًا.</p><button class="button button-outline" data-game="puzzle">ابدأ اللغز <span>←</span></button></article><article class="game-card"><span class="game-icon">🔢</span><span class="game-art game-art-pattern" aria-hidden="true"><i>1·2·?</i><b>⌁</b></span><h3>تحدي النمط</h3><p>اكتشف الرقم الناقص في السلسلة واختبر سرعة ملاحظتك.</p><button class="button button-outline" data-game="pattern">اكتشف النمط <span>←</span></button></article></div>
+      <div class="game-category-heading"><span>03</span><div><span class="eyebrow">جرّب حظك · اربح مفاجأة</span><h2>مجموعة الحظ</h2><p>جوائز عشوائية واحتمالات معلنة لكل محاولة.</p></div></div>
+      <div class="games-grid"><article class="game-card game-card-chance"><span class="game-icon">🎁</span><span class="game-art game-art-chest" aria-hidden="true"><i>▱</i><b>✦</b></span><h3>صندوق الحظ</h3><p>اختر صندوقًا؛ احتمال 65% أن يكون فارغًا. الخسارة تخصم نقاطًا.</p><button class="button button-outline" data-game="chance">اختر صندوقك <span>←</span></button></article><article class="game-card game-card-wheel"><span class="game-icon">🎡</span><span class="game-art game-art-wheel" aria-hidden="true"><i>◉</i><b>✦</b></span><h3>العجلة الدوّارة</h3><p>عجلة كلاسيكية فيها جوائز وخانات فارغة وخسائر.</p><button class="button button-outline" data-game="wheel">أدر العجلة <span>←</span></button></article></div>
+      <div class="game-rewards"><strong>🎁 مكافآت استبدال النقاط</strong><p class="game-note">رصيد النقاط والمكافآت محفوظان على هذا الجهاز.</p><div id="gameRewardsList" class="game-rewards-list"></div></div>
+    </section>
+    <p class="games-disclaimer">ملاحظة: اللعب والنقاط حاليًا محفوظة محليًا على الجهاز. التحقق الآمن من النتائج ومزامنة أرصدة اللاعبين بين الأجهزة يتطلبان خادمًا وقاعدة بيانات.</p>
+  </main>
+  <footer class="site-footer"><span>© <span id="yearNow"></span> El Reda</span><a href="../index.html">العودة للمتجر</a></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="../script.js?v=84" defer></script>
+  <script type="module" src="../firebase-auth.js"></script>
+  <script src="../shop-navigation.js?v=2" defer></script>
+</body>
+</html>
+
+
