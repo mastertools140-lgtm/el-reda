@@ -16,7 +16,7 @@
 
 var SHEET_ID = '1clPq1OHbfUNmAW2EeLEMc5UQ0WEpTT2ra5l8IpbXoqs';
 var SHEET_NAME = 'products';
-var HEADERS = ['id', 'code', 'name', 'price', 'stock', 'unit', 'category', 'description', 'available', 'deleted', 'updatedAt'];
+var HEADERS = ['id', 'code', 'name', 'price', 'stock', 'unit', 'category', 'description', 'available', 'deleted', 'updatedAt', 'image'];
 var SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 
 function doGet(e) {
@@ -142,7 +142,8 @@ function rowToProduct(row) {
     description: String(row[7] == null ? '' : row[7]).trim(),
     available: toBool(row[8], true),
     deleted: toBool(row[9], false),
-    updatedAt: isFinite(updatedAt) && updatedAt > 0 ? updatedAt : Date.now()
+    updatedAt: isFinite(updatedAt) && updatedAt > 0 ? updatedAt : Date.now(),
+    image: String(row[11] == null ? '' : row[11]).trim()
   };
 }
 
@@ -167,7 +168,8 @@ function productToRow(product) {
     String(product.description || ''),
     product.available !== false,
     !!product.deleted,
-    Number(product.updatedAt || Date.now())
+    Number(product.updatedAt || Date.now()),
+    String(product.image || '')
   ];
 }
 

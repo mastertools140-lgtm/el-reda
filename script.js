@@ -44,7 +44,7 @@ const SHEETS_SYNC = { apiUrl:"__API_URL__", spreadsheetUrl:"https://docs.google.
 const sheetsSyncEnabled=()=>/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(SHEETS_SYNC.apiUrl);
 let _syncReady=false, _syncBusy=false, _syncPullBusy=false, _syncPending=false, _syncPushTimer=null, _suppressProductSync=false, _syncStatusText="مزامنة المنتجات جاهزة";
 function setSyncStatus(value){_syncStatusText=value;const node=$("productSyncStatus");if(node)node.textContent=value;}
-const _productSyncFields=["id","code","name","price","stock","unit","category","description","available","deleted","updatedAt"];
+const _productSyncFields=["id","code","name","price","stock","unit","category","description","available","deleted","updatedAt","image"];
 const productSyncSignature = p => JSON.stringify(_productSyncFields.map(k=>p&&p[k]));
 function scheduleProductSync(){
   if(!_syncReady||!sheetsSyncEnabled()||_suppressProductSync)return;
