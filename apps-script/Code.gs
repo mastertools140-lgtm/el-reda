@@ -22,6 +22,8 @@ var SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 function doGet(e) {
   var action = (e && e.parameter && e.parameter.action) || 'products';
   if (action === 'ping') return json({ ok: true, service: 'el-reda-catalogue', version: 1 });
+  if (action === 'order') return publicOrderStatus(e.parameter.id);
+  if (action === 'bostaWebhook') return handleBostaWebhook(e);
   if (action !== 'products') return json({ ok: false, error: 'unknown action' });
   return json({ ok: true, products: readProducts() });
 }
@@ -34,11 +36,20 @@ function doPost(e) {
     return json({ ok: false, error: 'bad request' });
   }
   var action = String(body.action || '');
+  // Bosta calls the webhook with no action field; it carries a tracking number and a state.
+  if (!action && (body.trackingNumber || body.businessReference) && body.state) return handleBostaWebhook(e);
   if (action === 'adminLogin') return adminLogin(body.password);
   if (action === 'verifyToken') return json({ ok: isValidSession(body.token) });
   if (action === 'upsertProducts') {
     if (!isValidSession(body.token)) return json({ ok: false, error: 'unauthorized' });
     return upsertProducts(body.products);
+  }
+  if (action === 'placeOrder') return placeOrder(body.order);
+  if (action === 'createDelivery') {
+    if (!isValidSession(body.token)) return json({ ok: false, error: 'unauthorized' });
+    var target = findOrder(body.orderId);
+    if (!target) return json({ ok: false, error: 'order_not_found' });
+    return json(createDeliveryForOrder(target));
   }
   return json({ ok: false, error: 'unknown action' });
 }
@@ -215,4 +226,276 @@ function checkSetup() {
     sheetName: getSheet().getName(),
     productCount: readProducts().length
   };
+}
+
+/* =========================================================================
+ * Bosta courier integration (Egypt). Built, not switched on.
+ *
+ * Switch-on steps for the shop owner:
+ *   1. Put his Bosta API key in Script Properties as BOSTA_API_KEY.
+ *   2. Put the webhook secret in Script Properties as BOSTA_WEBHOOK_SECRET
+ *      and paste the webhook URL into the Bosta dashboard:
+ *      <exec-url>?action=bostaWebhook&secret=<that secret>
+ *   3. Set BOSTA_ENABLED to "true".
+ * Nothing here runs while BOSTA_ENABLED is not "true".
+ * ========================================================================= */
+
+var BOSTA_BASE = 'https://app.bosta.co/api/v2';
+var ORDERS_SHEET = 'orders';
+var ORDER_HEADERS = ['orderId', 'createdAt', 'name', 'phone', 'governorate', 'address', 'total', 'cod', 'status', 'trackingNumber', 'bostaState', 'bostaRef', 'updatedAt', 'note'];
+var BOSTA_STATE_LABELS = {
+  'picked_up': 'تم استلام الطلب من المتجر',
+  'in_transit': 'الطلب في الطريق',
+  'out_for_delivery': 'الطلب مع مندوب التوصيل',
+  'delivered': 'تم تسليم الطلب',
+  'returned': 'تم إرجاع الطلب',
+  'exception': 'تأخير أو مشكلة في التوصيل',
+  'created': 'تم إنشاء الطلب لدى الشركة',
+  'awaiting_pickup': 'في انتظار الاستلام من المتجر'
+};
+
+function bostaEnabled() {
+  return String(PropertiesService.getScriptProperties().getProperty('BOSTA_ENABLED') || '') === 'true';
+}
+
+function bostaKey() {
+  return PropertiesService.getScriptProperties().getProperty('BOSTA_API_KEY') || '';
+}
+
+function bostaConfigured() {
+  return !!(bostaKey() && String(PropertiesService.getScriptProperties().getProperty('BOSTA_BUSINESS_LOCATION_ID') || ''));
+}
+
+/** Low-level call to Bosta. Returns {ok, status, body}. Never throws. */
+function bostaRequest(path, method, payload) {
+  var key = bostaKey();
+  if (!key) return { ok: false, status: 0, error: 'bosta_api_key_missing' };
+  var options = {
+    method: method,
+    contentType: 'application/json',
+    headers: { Authorization: key, Accept: 'application/json' },
+    muteHttpExceptions: true
+  };
+  if (payload) options.payload = JSON.stringify(payload);
+  try {
+    var response = UrlFetchApp.fetch(BOSTA_BASE + path, options);
+    var status = response.getResponseCode();
+    var text = response.getContentText();
+    var body = null;
+    try { body = JSON.parse(text); } catch (e) { body = { raw: text }; }
+    return { ok: status >= 200 && status < 300, status: status, body: body };
+  } catch (err) {
+    return { ok: false, status: 0, error: String(err && err.message || err) };
+  }
+}
+
+/* ---------- orders sheet ---------- */
+
+function getOrdersSheet() {
+  var book = SpreadsheetApp.openById(SHEET_ID);
+  var sheet = book.getSheetByName(ORDERS_SHEET);
+  if (!sheet) {
+    sheet = book.insertSheet(ORDERS_SHEET);
+    sheet.appendRow(ORDER_HEADERS);
+    sheet.setFrozenRows(1);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(ORDER_HEADERS);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function readOrders() {
+  var sheet = getOrdersSheet();
+  var last = sheet.getLastRow();
+  if (last < 2) return [];
+  var values = sheet.getRange(2, 1, last - 1, ORDER_HEADERS.length).getValues();
+  return values.map(function (row) {
+    var o = {};
+    ORDER_HEADERS.forEach(function (h, i) { o[h] = row[i]; });
+    return o;
+  }).filter(function (o) { return o.orderId; });
+}
+
+function findOrder(orderId) {
+  var id = String(orderId || '').trim();
+  if (!id) return null;
+  var all = readOrders();
+  for (var i = 0; i < all.length; i++) if (String(all[i].orderId) === id) return all[i];
+  return null;
+}
+
+function writeOrderRow(order) {
+  var sheet = getOrdersSheet();
+  var last = sheet.getLastRow();
+  var values = last < 2 ? [] : sheet.getRange(2, 1, last - 1, ORDER_HEADERS.length).getValues();
+  var row = ORDER_HEADERS.map(function (h) { return order[h] == null ? '' : order[h]; });
+  var replaced = false;
+  for (var i = 0; i < values.length; i++) {
+    if (String(values[i][0]) === String(order.orderId)) {
+      sheet.getRange(i + 2, 1, 1, ORDER_HEADERS.length).setValues([row]);
+      replaced = true;
+      break;
+    }
+  }
+  if (!replaced) sheet.appendRow(row);
+  return true;
+}
+
+/* ---------- delivery creation ---------- */
+
+/**
+ * Creates the Bosta delivery for one order.
+ * Idempotent: an order that already has a tracking number is never sent twice,
+ * and a per-order lock stops two retries racing each other.
+ */
+function createDeliveryForOrder(order) {
+  if (!order || !order.orderId) return { ok: false, error: 'missing order' };
+  if (order.trackingNumber) return { ok: true, already: true, trackingNumber: order.trackingNumber };
+  if (!bostaEnabled()) return { ok: false, error: 'bosta_disabled' };
+  if (!bostaConfigured()) return { ok: false, error: 'bosta_not_configured' };
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, error: 'busy' };
+  try {
+    var fresh = findOrder(order.orderId);
+    if (fresh && fresh.trackingNumber) return { ok: true, already: true, trackingNumber: fresh.trackingNumber };
+
+    var cod = Number(order.cod || 0);
+    var payload = {
+      type: cod > 0 ? 15 : 10,                       // 15 = cash collection, 10 = plain delivery
+      businessReference: String(order.orderId),
+      receiver: {
+        firstName: String(order.name || 'عميل'),
+        lastName: '',
+        phone: String(order.phone || '')
+      },
+      dropOffAddress: {
+        firstLine: String(order.address || ''),
+        city: String(order.governorate || '')
+      },
+      specs: {
+        packageType: 'SMALL',
+        packageDetails: { description: 'طلب ' + String(order.orderId), itemsCount: Number(order.itemsCount || 1) }
+      },
+      notes: String(order.note || '')
+    };
+    if (cod > 0) payload.cod = cod;
+
+    var result = bostaRequest('/deliveries?apiVersion=1', 'post', payload);
+    var data = (result.body && (result.body.data || result.body)) || {};
+    var tracking = data.trackingNumber || (data.data && data.data.trackingNumber) || '';
+
+    if (!result.ok || !tracking) {
+      // Keep the failure on the order so the shop can retry by hand, and say why.
+      var why = (result.body && (result.body.message || result.body.error)) || result.error || ('HTTP ' + result.status);
+      order.status = order.status || 'جديد';
+      order.note = 'تعذر إنشاء شحنة بوسطة: ' + String(why).slice(0, 180);
+      order.updatedAt = new Date().toISOString();
+      writeOrderRow(order);
+      return { ok: false, error: 'bosta_rejected', detail: String(why) };
+    }
+
+    order.trackingNumber = tracking;
+    order.bostaRef = data._id || '';
+    order.bostaState = 'created';
+    order.status = 'تم إنشاء شحنة بوسطة';
+    order.updatedAt = new Date().toISOString();
+    order.note = '';
+    writeOrderRow(order);
+    return { ok: true, trackingNumber: tracking, trackingUrl: bostaTrackingUrl(tracking) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function bostaTrackingUrl(trackingNumber) {
+  return 'https://bosta.co/tracking-shipment/?trackingNumber=' + encodeURIComponent(String(trackingNumber || ''));
+}
+
+/* ---------- webhook ---------- */
+
+function handleBostaWebhook(e) {
+  var props = PropertiesService.getScriptProperties();
+  var expected = props.getProperty('BOSTA_WEBHOOK_SECRET') || '';
+  var given = (e && e.parameter && e.parameter.secret) || '';
+  if (!expected || !safeEqual(String(given), String(expected))) {
+    return json({ ok: false, error: 'unauthorized' });
+  }
+  var body = {};
+  try { body = JSON.parse((e.postData && e.postData.contents) || '{}'); } catch (err) { return json({ ok: false, error: 'bad request' }); }
+
+  var tracking = body.trackingNumber || (body.data && body.data.trackingNumber) || '';
+  var reference = body.businessReference || (body.data && body.data.businessReference) || '';
+  var stateObj = body.state || (body.data && body.data.state) || {};
+  var stateCode = String(stateObj.code || stateObj.value || body.stateCode || '').toLowerCase();
+
+  var order = reference ? findOrder(reference) : null;
+  if (!order && tracking) {
+    var all = readOrders();
+    for (var i = 0; i < all.length; i++) if (String(all[i].trackingNumber) === String(tracking)) { order = all[i]; break; }
+  }
+  if (!order) return json({ ok: true, matched: false });
+
+  order.bostaState = stateCode || order.bostaState;
+  order.trackingNumber = tracking || order.trackingNumber;
+  order.status = BOSTA_STATE_LABELS[stateCode] || order.status;
+  order.updatedAt = new Date().toISOString();
+  writeOrderRow(order);
+  return json({ ok: true, matched: true, orderId: order.orderId, state: order.bostaState });
+}
+
+/* ---------- public order status for the customer page ---------- */
+
+function publicOrderStatus(orderId) {
+  var order = findOrder(orderId);
+  if (!order) return json({ ok: false, error: 'not_found' });
+  return json({
+    ok: true,
+    orderId: order.orderId,
+    status: order.status || '',
+    trackingNumber: order.trackingNumber || '',
+    trackingUrl: order.trackingNumber ? bostaTrackingUrl(order.trackingNumber) : '',
+    updatedAt: order.updatedAt || ''
+  });
+}
+
+/* ---------- order intake ---------- */
+
+/**
+ * Records a customer order. It never creates a courier shipment on its own:
+ * a delivery costs the shop money, so it is created from the admin panel
+ * (action createDelivery) or automatically only when BOSTA_AUTO_CREATE is "true".
+ */
+function placeOrder(order) {
+  if (!order || !order.orderId) return json({ ok: false, error: 'missing order id' });
+  var id = String(order.orderId).trim();
+  var existing = findOrder(id);
+  if (existing) return json({ ok: true, duplicate: true, orderId: id, status: existing.status || '' });
+
+  var record = {
+    orderId: id,
+    createdAt: new Date().toISOString(),
+    name: String(order.name || '').slice(0, 120),
+    phone: String(order.phone || '').replace(/[^0-9+]/g, '').slice(0, 20),
+    governorate: String(order.governorate || '').slice(0, 60),
+    address: String(order.address || '').slice(0, 300),
+    total: Number(order.total || 0),
+    cod: order.cod === false ? 0 : Number(order.total || 0),
+    status: 'جديد',
+    trackingNumber: '',
+    bostaState: '',
+    bostaRef: '',
+    updatedAt: new Date().toISOString(),
+    note: ''
+  };
+  if (!record.phone) return json({ ok: false, error: 'phone_required' });
+  writeOrderRow(record);
+
+  if (bostaEnabled() && bostaConfigured() && String(PropertiesService.getScriptProperties().getProperty('BOSTA_AUTO_CREATE') || '') === 'true') {
+    var result = createDeliveryForOrder(record);
+    return json({ ok: true, orderId: id, delivery: result });
+  }
+  return json({ ok: true, orderId: id });
 }
