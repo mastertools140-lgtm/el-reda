@@ -1,7 +1,7 @@
 /**
  * El Reda catalogue backend.
  *
- * Bound to the "El Reda Products" spreadsheet (the shop owner's own account).
+ * Reads and writes the "El Reda Products" spreadsheet (the shop owner's own account).
  * Deployed as a web app: Execute as = Me, Who has access = Anyone.
  *
  * Public read:   GET  <exec-url>?action=products
@@ -14,6 +14,7 @@
  * Script Properties, so this file can be shared and copied safely.
  */
 
+var SHEET_ID = '1clPq1OHbfUNmAW2EeLEMc5UQ0WEpTT2ra5l8IpbXoqs';
 var SHEET_NAME = 'products';
 var HEADERS = ['id', 'code', 'name', 'price', 'stock', 'unit', 'category', 'description', 'available', 'deleted', 'updatedAt'];
 var SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -95,7 +96,7 @@ function safeEqual(a, b) {
 /* ---------- catalogue ---------- */
 
 function getSheet() {
-  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var book = SpreadsheetApp.openById(SHEET_ID);
   var sheet = book.getSheetByName(SHEET_NAME);
   if (!sheet) {
     sheet = book.insertSheet(SHEET_NAME);
