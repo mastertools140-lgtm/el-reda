@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d71920">
+  <title>إدارة ماستر تولز</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("el_reda_theme")==="dark"?"dark":"light"}catch(_){document.documentElement.dataset.theme="light"}</script>
+  <link rel="stylesheet" href="../style.css?v=41">
+</head>
+<body id="standaloneAdmin" class="admin-standalone">
+  <section id="adminGate" class="admin-login-page" aria-label="دخول إدارة المتجر" hidden>
+    <a class="admin-login-brand" href="../index.html"><img src="../assets/master-tools-mark.png" alt="ماستر تولز" width="54" height="54"><strong>ماستر تولز</strong></a>
+    <div class="admin-login-card">
+      <span class="eyebrow">منطقة محمية</span>
+      <h1>دخول الإدارة</h1>
+      <p class="admin-login-description">هذه اللوحة لا تفتح إلا بكلمة مرور الإدارة.</p>
+      <form id="adminLoginForm">
+        <label>كلمة مرور الإدارة<input id="adminPassword" name="password" type="password" autocomplete="current-password" required></label>
+        <button id="adminLoginButton" class="button button-primary button-block" type="submit">دخول</button>
+        <p id="adminGateStatus" class="form-error" role="alert" aria-live="polite"></p>
+      </form>
+    </div>
+    <a class="button button-outline" href="../index.html">العودة للمتجر</a>
+  </section>
+  <section id="adminView" class="admin-view" aria-label="لوحة إدارة المتجر" hidden>
+    <aside class="admin-sidebar"><div class="admin-sidebar-head"><span class="eyebrow">إدارة المتجر</span><strong>ماستر تولز</strong></div><button type="button" class="admin-menu-toggle" id="adminMenuToggle" aria-expanded="false" aria-controls="adminNav">☰ الأقسام</button><nav id="adminNav" aria-label="أقسام لوحة الإدارة"></nav><a class="button button-outline admin-back" href="../index.html">العودة للمتجر</a></aside>
+    <section class="admin-main"><div class="admin-page-head"><div><span class="eyebrow" id="adminEyebrow">نظرة عامة</span><h1 id="adminTitle">لوحة التحكم</h1></div></div><div id="adminContent"></div></section>
+  </section>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <input id="productMediaInput" type="file" accept="image/*,video/*" multiple hidden>
+  <input id="logoInput" type="file" accept="image/*" hidden>
+  <input id="heroSlideInput" type="file" accept="image/*" hidden>
+  <input id="categoryImageInput" type="file" accept="image/*" hidden>
+  <script type="module" src="../firebase-auth.js?v=15" defer></script>
+  <script src="../script.js?v=90" defer></script>
+  <script src="../admin/bosta.js?v=1" defer></script>
+  <script src="../store-ui.js?v=5" defer></script>
+  <script src="auth-gate.js?v=1" defer></script>
+  <script src="admin.js?v=4" defer></script>
+  <script src="layout.js?v=3" defer></script>
+  <script src="order-sound.js?v=3" defer></script>
+</body>
+</html>
