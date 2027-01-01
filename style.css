@@ -663,3 +663,9 @@ html[data-theme=dark] #standaloneAdmin .admin-login-card .eyebrow{color:#ff8b90}
 .admin-login-card .form-error{margin:0;min-height:20px;font-size:13px;color:var(--danger)}
 .admin-login-card .button-block{width:100%}
 html[data-theme=dark] .admin-login-card .form-error{color:#ff9a9a}
+
+/* Bosta shipment line in the admin order card */
+.bosta-line{margin:6px 0 0;font-size:.92rem;color:#0b6b3a}
+.bosta-line b{letter-spacing:.04em}
+.bosta-warn{margin:6px 0 0;padding:6px 8px;border-radius:8px;background:#fff4e5;border:1px solid #f0b37e;color:#8a4b00;font-size:.9rem;display:block}
+#brandSection[hidden]{display:none!important}
